@@ -1,0 +1,41 @@
+config {
+type: "table",
+schema: "silver",
+name: "invalid_sales"
+}
+
+SELECT
+
+*,
+
+CASE
+
+```
+WHEN InvoiceNo IS NULL
+  THEN 'MISSING_INVOICE_NO'
+
+WHEN StockCode IS NULL
+  THEN 'MISSING_STOCK_CODE'
+
+WHEN InvoiceDate IS NULL
+  THEN 'INVALID_DATE'
+
+WHEN Quantity = 0
+  THEN 'INVALID_QUANTITY'
+
+WHEN UnitPrice < 0
+  THEN 'INVALID_UNIT_PRICE'
+
+ELSE 'UNKNOWN_ERROR'
+```
+
+END AS failure_reason
+
+FROM ${ref("bronze_online_retail")}
+
+WHERE
+InvoiceNo IS NULL
+OR StockCode IS NULL
+OR InvoiceDate IS NULL
+OR Quantity = 0
+OR UnitPrice < 0;

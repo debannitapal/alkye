@@ -1,0 +1,52 @@
+config {
+  type: "table",
+  schema: "gold",
+  name: "product_sales_summary"
+}
+
+SELECT
+
+client_id,
+
+stock_code,
+
+SUM(
+  CASE
+    WHEN quantity > 0
+    THEN quantity
+    ELSE 0
+  END
+) AS units_sold,
+
+SUM(
+  CASE
+    WHEN quantity < 0
+    THEN ABS(quantity)
+    ELSE 0
+  END
+) AS return_units,
+
+SUM(
+  CASE
+    WHEN quantity > 0
+    THEN line_revenue
+    ELSE 0
+  END
+) AS gross_revenue,
+
+ABS(
+  SUM(
+    CASE
+      WHEN quantity < 0
+      THEN line_revenue
+      ELSE 0
+    END
+  )
+) AS return_revenue,
+
+SUM(line_revenue) AS net_revenue
+
+FROM ${ref("fact_sales")}
+
+GROUP BY
+1,2

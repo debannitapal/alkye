@@ -1,0 +1,31 @@
+config {
+type: "table",
+schema: "bronze",
+name: "online_retail_raw"
+}
+
+SELECT
+
+'demo_client' AS client_id,
+
+CAST(InvoiceNo AS STRING) AS InvoiceNo,
+CAST(StockCode AS STRING) AS StockCode,
+
+Description,
+
+CAST(Quantity AS INT64) AS Quantity,
+
+PARSE_DATETIME(
+'%m/%d/%Y %H:%M',
+InvoiceDate
+) AS InvoiceDate,
+
+CAST(UnitPrice AS NUMERIC) AS UnitPrice,
+
+CAST(CustomerID AS STRING) AS CustomerID,
+
+Country,
+
+CURRENT_TIMESTAMP() AS load_timestamp
+
+FROM raw.online_retail_source;

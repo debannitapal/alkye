@@ -1,0 +1,12 @@
+config {
+type: "table",
+schema: "gold",
+name: "dim_country"
+}
+
+SELECT DISTINCT
+
+client_id,
+Country
+
+FROM ${ref("silver_valid_sales")};

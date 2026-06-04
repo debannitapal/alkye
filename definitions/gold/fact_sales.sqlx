@@ -1,0 +1,33 @@
+config {
+
+type: "table",
+
+schema: "gold",
+
+name: "fact_sales",
+
+bigquery: {
+partitionBy: "DATE(invoice_timestamp)",
+clusterBy: [
+"client_id",
+"stock_code",
+"Country"
+]
+}
+}
+
+SELECT
+
+client_id,
+invoice_no,
+stock_code,
+customer_id,
+Country,
+Quantity,
+UnitPrice,
+line_revenue,
+invoice_timestamp,
+is_cancelled,
+is_return
+
+FROM ${ref("silver_valid_sales")};

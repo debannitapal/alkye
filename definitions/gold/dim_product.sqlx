@@ -1,0 +1,13 @@
+config {
+type: "table",
+schema: "gold",
+name: "dim_product"
+}
+
+SELECT DISTINCT
+
+client_id,
+stock_code,
+Description
+
+FROM ${ref("silver_valid_sales")};

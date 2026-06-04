@@ -1,0 +1,43 @@
+config {
+  type: "table",
+  schema: "gold",
+  name: "customer_sales_summary"
+}
+
+SELECT
+
+client_id,
+
+customer_id,
+
+Country,
+
+COUNT(DISTINCT invoice_no) AS invoice_count,
+
+SUM(
+  CASE
+    WHEN quantity > 0
+    THEN quantity
+    ELSE 0
+  END
+) AS units_purchased,
+
+SUM(
+  CASE
+    WHEN quantity < 0
+    THEN ABS(quantity)
+    ELSE 0
+  END
+) AS return_units,
+
+SUM(line_revenue) AS net_revenue,
+
+MIN(DATE(invoice_timestamp))
+AS first_purchase_date
+
+FROM ${ref("fact_sales")}
+
+WHERE customer_id IS NOT NULL
+
+GROUP BY
+1,2,3

@@ -1,0 +1,24 @@
+config {
+type: "table",
+schema: "gold",
+name: "data_quality_report"
+}
+
+SELECT
+'TOTAL_BRONZE_ROWS' metric_name,
+COUNT(*) metric_value
+FROM ${ref("bronze_online_retail")}
+
+UNION ALL
+
+SELECT
+'VALID_SILVER_ROWS',
+COUNT(*)
+FROM ${ref("silver_valid_sales")}
+
+UNION ALL
+
+SELECT
+'INVALID_SILVER_ROWS',
+COUNT(*)
+FROM ${ref("silver_invalid_sales")};

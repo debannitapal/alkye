@@ -1,0 +1,86 @@
+config {
+  type: "table",
+  schema: "gold",
+  name: "final_business_summary"
+}
+
+WITH top_country AS (
+
+SELECT
+Country
+FROM ${ref("country_sales_summary")}
+ORDER BY net_revenue DESC
+LIMIT 1
+
+),
+
+top_product AS (
+
+SELECT
+stock_code
+FROM ${ref("product_sales_summary")}
+ORDER BY net_revenue DESC
+LIMIT 1
+
+)
+
+SELECT
+
+'demo_client' AS client_id,
+
+SUM(
+  CASE
+    WHEN quantity > 0
+    THEN line_revenue
+    ELSE 0
+  END
+) AS total_gross_revenue,
+
+ABS(
+  SUM(
+    CASE
+      WHEN quantity < 0
+      THEN line_revenue
+      ELSE 0
+    END
+  )
+) AS total_return_revenue,
+
+SUM(line_revenue)
+AS total_net_revenue,
+
+SUM(
+  CASE
+    WHEN quantity > 0
+    THEN quantity
+    ELSE 0
+  END
+) AS total_units_sold,
+
+SUM(
+  CASE
+    WHEN quantity < 0
+    THEN ABS(quantity)
+    ELSE 0
+  END
+) AS total_return_units,
+
+COUNT(DISTINCT invoice_no)
+AS unique_invoices,
+
+COUNT(DISTINCT customer_id)
+AS unique_customers,
+
+COUNT(DISTINCT stock_code)
+AS unique_products,
+
+AVG(line_revenue)
+AS average_order_value,
+
+(SELECT Country FROM top_country)
+AS top_country_by_revenue,
+
+(SELECT stock_code FROM top_product)
+AS top_product_by_revenue
+
+FROM ${ref("fact_sales")}

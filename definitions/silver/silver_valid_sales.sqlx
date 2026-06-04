@@ -1,0 +1,40 @@
+config {
+type: "table",
+schema: "silver",
+name: "valid_sales"
+}
+
+SELECT
+
+client_id,
+
+InvoiceNo AS invoice_no,
+
+StockCode AS stock_code,
+
+Description,
+
+Quantity,
+
+InvoiceDate AS invoice_timestamp,
+
+UnitPrice,
+
+CustomerID AS customer_id,
+
+Country,
+
+InvoiceNo LIKE 'C%' AS is_cancelled,
+
+Quantity < 0 AS is_return,
+
+Quantity * UnitPrice AS line_revenue
+
+FROM ${ref("bronze_online_retail")}
+
+WHERE
+InvoiceNo IS NOT NULL
+AND StockCode IS NOT NULL
+AND InvoiceDate IS NOT NULL
+AND Quantity <> 0
+AND UnitPrice >= 0;
